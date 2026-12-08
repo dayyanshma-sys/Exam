@@ -1,0 +1,1904 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>آزمون زیست‌شناسی دهم - فصل سوم (تبادلات گازی)</title>
+    <!-- فونت وزیرمتن برای نمایش زیبا و خوانای متون فارسی -->
+    <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" type="text/css" />
+    <!-- آیکون‌های FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: 'Vazirmatn', system-ui, -apple-system, sans-serif;
+            background-color: #f8fafc;
+            color: #0f172a;
+            user-select: none; /* جلوگیری از انتخاب متن در زمان آزمون */
+        }
+        input, textarea {
+            user-select: text;
+        }
+        @keyframes pulse-ring {
+            0% { transform: scale(0.85); opacity: 0.9; }
+            50% { transform: scale(1.15); opacity: 0.4; }
+            100% { transform: scale(0.85); opacity: 0.9; }
+        }
+        .recording-pulse {
+            animation: pulse-ring 1.2s infinite ease-in-out;
+        }
+        /* اسکرول بار سفارشی */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-50 text-slate-900">
+
+    <!-- نوار ابزار بالایی (Header) -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-40 shadow-sm">
+        <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-md shadow-indigo-200">
+                    <i class="fa-solid fa-lungs text-lg"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-base sm:text-lg text-slate-900 leading-tight">آزمون زیست‌شناسی دهم - فصل سوم (تبادلات گازی)</h1>
+                    <p class="text-xs text-slate-500">۱۵ سوال تستی • نظارت صوتی و ضد تقلب هوشمند</p>
+                </div>
+            </div>
+
+            <!-- دکمه‌های جابه‌جایی بین بخش دانش‌آموز و پنل مدیریت -->
+            <div class="flex items-center gap-2 bg-slate-100 p-1 rounded-xl border border-slate-200">
+                <button id="nav-student-btn" onclick="switchView('student')" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-white text-indigo-600 shadow-sm">
+                    <i class="fa-solid fa-user-graduate ml-1.5"></i>محیط آزمون
+                </button>
+                <button id="nav-admin-btn" onclick="switchView('admin')" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900">
+                    <i class="fa-solid fa-shield-halved ml-1.5"></i>پنل مدیریت
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- کانتینر پیام‌های سیستمی (Toast) -->
+    <div id="toast-container" class="fixed bottom-4 left-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <!-- مودال تایید اختصاصی (جایگزین confirm مرورگر) -->
+    <div id="confirm-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-100 transform transition-all">
+            <div class="w-12 h-12 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center text-xl mb-4 mx-auto">
+                <i class="fa-solid fa-circle-exclamation"></i>
+            </div>
+            <h3 id="confirm-title" class="text-lg font-bold text-center text-slate-900 mb-2">تأیید عملیات</h3>
+            <p id="confirm-message" class="text-sm text-slate-600 text-center leading-relaxed mb-6">آیا از انجام این کار مطمئن هستید؟</p>
+            <div class="flex items-center gap-3">
+                <button id="confirm-cancel-btn" class="flex-1 py-2.5 px-4 rounded-xl border border-slate-200 text-slate-700 font-medium hover:bg-slate-50 transition">انصراف</button>
+                <button id="confirm-ok-btn" class="flex-1 py-2.5 px-4 rounded-xl bg-indigo-600 text-white font-medium hover:bg-indigo-700 transition shadow-md shadow-indigo-200">تأیید و ادامه</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- مودال هشدار تقلب (خروج از صفحه آزمون) -->
+    <div id="cheating-warning-modal" class="fixed inset-0 bg-red-950/75 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border-2 border-red-500 transform transition-all text-center">
+            <div class="w-16 h-16 rounded-full bg-red-100 text-red-600 flex items-center justify-center text-3xl mb-4 mx-auto animate-bounce">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+            </div>
+            <h3 class="text-xl font-black text-red-600 mb-2">هشدار تقلب!</h3>
+            <p class="text-sm font-bold text-slate-800 mb-2">خروج شما از صفحه آزمون ثبت شد.</p>
+            <p class="text-xs text-slate-600 leading-relaxed mb-4 bg-red-50 p-3 rounded-xl border border-red-100">
+                هرگونه خروج از تب آزمون، تغییر پنجره یا باز کردن برنامه‌های دیگر به عنوان تخلف در کارنامه شما برای معلم ثبت می‌شود.
+            </p>
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-red-600 text-white text-xs font-bold mb-5">
+                <span>تعداد کل خروج‌های ثبت‌شده تا این لحظه:</span>
+                <span id="modal-exit-count" class="text-sm font-black bg-white text-red-600 px-2 py-0.5 rounded-full">1</span>
+            </div>
+            <button onclick="closeCheatingModal()" class="w-full py-3 px-4 rounded-xl bg-slate-900 text-white font-bold hover:bg-slate-800 transition shadow-md">
+                متوجه شدم، بازگشت به آزمون
+            </button>
+        </div>
+    </div>
+
+    <!-- محتوای اصلی -->
+    <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6 sm:py-8">
+
+        <!-- ========================================== -->
+        <!-- بخش اول: محیط دانش‌آموز (ورود، آزمون، نتیجه) -->
+        <!-- ========================================== -->
+        <section id="student-section" class="space-y-6">
+
+            <!-- ۱. صفحه ورود و احراز IP و نام دانش‌آموز -->
+            <div id="student-entry-card" class="max-w-lg mx-auto bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-200">
+                <div class="text-center mb-6">
+                    <div class="w-16 h-16 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-2xl mx-auto mb-4 border border-indigo-100">
+                        <i class="fa-solid fa-dna"></i>
+                    </div>
+                    <h2 class="text-xl sm:text-2xl font-bold text-slate-900">آزمون زیست‌شناسی دهم - فصل سوم</h2>
+                    <p class="text-sm text-slate-500 mt-1">مبحث: تبادلات گازی • لطفاً مشخصات خود را وارد کنید</p>
+                </div>
+
+                <!-- وضعیت بررسی IP -->
+                <div id="ip-status-box" class="mb-6 p-4 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between text-xs sm:text-sm">
+                    <div class="flex items-center gap-2.5">
+                        <span id="ip-status-icon" class="w-8 h-8 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center">
+                            <i class="fa-solid fa-spinner fa-spin"></i>
+                        </span>
+                        <div>
+                            <span class="text-slate-500 block text-xs">وضعیت شناسه شبکه (IP):</span>
+                            <span id="user-ip-display" class="font-bold text-slate-800 font-mono">در حال بررسی...</span>
+                        </div>
+                    </div>
+                    <span id="ip-badge" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-200 text-slate-700">در حال استعلام</span>
+                </div>
+
+                <!-- پیام مسدودیت در صورت IP تکراری -->
+                <div id="ip-blocked-alert" class="hidden mb-6 p-5 rounded-2xl bg-red-50 border border-red-200 text-red-800 text-center space-y-2">
+                    <i class="fa-solid fa-ban text-3xl text-red-600"></i>
+                    <h3 class="font-bold text-base">شما قبلاً در این آزمون شرکت کرده‌اید!</h3>
+                    <p class="text-xs sm:text-sm text-red-700 leading-relaxed">
+                        طبق قوانین آزمون، هر آدرس IP تنها یک‌بار مجاز به شرکت در آزمون است. سیستم نشان می‌دهد که با این اینترنت قبلاً آزمون ثبت شده است.
+                    </p>
+                </div>
+
+                <!-- فرم ورود دانش‌آموز -->
+                <div id="entry-form-container" class="space-y-4">
+                    <div>
+                        <label for="student-name-input" class="block text-sm font-semibold text-slate-700 mb-1.5">نام و نام خانوادگی دانش‌آموز <span class="text-red-500">*</span></label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400">
+                                <i class="fa-solid fa-user"></i>
+                            </span>
+                            <input type="text" id="student-name-input" placeholder="مثلاً: سارا احمدی" class="w-full pr-10 pl-4 py-3 rounded-xl border border-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition text-sm">
+                        </div>
+                    </div>
+
+                    <!-- قوانین و اطلاعات آزمون -->
+                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2 text-xs text-slate-600">
+                        <div class="flex items-center justify-between">
+                            <span><i class="fa-regular fa-clock text-indigo-600 ml-1.5"></i>مدت زمان آزمون:</span>
+                            <span id="entry-duration-label" class="font-bold text-slate-900">۶۰ دقیقه (۱ ساعت)</span>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span><i class="fa-solid fa-list-ol text-indigo-600 ml-1.5"></i>تعداد سوالات:</span>
+                            <span id="entry-questions-count" class="font-bold text-slate-900">۱۵ سوال</span>
+                        </div>
+                        <div class="pt-2 border-t border-slate-200 flex items-start gap-2 text-amber-700">
+                            <i class="fa-solid fa-microphone-lines mt-0.5 text-amber-600"></i>
+                            <span>توجه: پس از انتخاب هر گزینه، دکمه ضبط صدا کنار آن ظاهر می‌شود؛ توضیح خود را ضبط کرده و در پایان متوقف کنید.</span>
+                        </div>
+                        <div class="pt-2 border-t border-slate-200 flex items-start gap-2 text-red-700">
+                            <i class="fa-solid fa-eye-slash mt-0.5 text-red-600"></i>
+                            <span>قانون ضد تقلب: در طول آزمون به هیچ عنوان از این صفحه خارج نشوید؛ خروج از صفحه بلافاصله به عنوان تقلب ثبت می‌شود.</span>
+                        </div>
+                    </div>
+
+                    <!-- دکمه تست/مجوز میکروفون -->
+                    <div class="flex items-center justify-between p-3 rounded-xl border border-slate-200 bg-white">
+                        <div class="flex items-center gap-2.5 text-xs">
+                            <span id="mic-status-dot" class="w-2.5 h-2.5 rounded-full bg-slate-300"></span>
+                            <span id="mic-status-text" class="text-slate-600 font-medium">دسترسی میکروفون بررسی نشده است</span>
+                        </div>
+                        <button type="button" onclick="requestMicPermission()" class="text-xs font-bold text-indigo-600 hover:text-indigo-800 px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 transition">
+                            فعال‌سازی میکروفون
+                        </button>
+                    </div>
+
+                    <button id="start-exam-btn" onclick="startExam()" class="w-full py-3.5 px-6 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm sm:text-base shadow-lg shadow-indigo-200 transition flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed">
+                        <span>شروع آزمون</span>
+                        <i class="fa-solid fa-arrow-left"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- ۲. محیط برگزاری آزمون (سوالات + تایمر + ضبط صدا) -->
+            <div id="exam-environment" class="hidden space-y-6">
+                
+                <!-- بنر پیام انگیزشی هنگام شروع آزمون -->
+                <div id="motivational-welcome-banner" class="bg-gradient-to-l from-indigo-600 via-purple-600 to-pink-600 text-white rounded-2xl p-4 sm:p-5 shadow-lg shadow-indigo-200/70 flex items-center justify-between gap-4 border border-white/20">
+                    <div class="flex items-center gap-3.5">
+                        <div class="w-11 h-11 rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center text-xl flex-shrink-0">
+                            <i class="fa-solid fa-heart text-pink-200"></i>
+                        </div>
+                        <div>
+                            <p class="font-extrabold text-sm sm:text-base leading-relaxed">
+                                موفق باشی! هل نکن و با خیال راحت امتحان بده، زمان کافی داری🌸
+                            </p>
+                            <p class="text-xs text-indigo-100 mt-0.5">پس از انتخاب هر گزینه، روی آیکون میکروفون کنار همان گزینه بزن و دلیل انتخابت رو توضیح بده.</p>
+                        </div>
+                    </div>
+                    <button type="button" onclick="document.getElementById('motivational-welcome-banner').classList.add('hidden')" class="text-white/80 hover:text-white p-1.5 rounded-lg hover:bg-white/10 transition flex-shrink-0" title="بستن پیام">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+
+                <!-- نوار وضعیت بالای آزمون (نام دانش‌آموز، تایمر ۱ ساعته، وضعیت ضبط و ضد تقلب) -->
+                <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-4 sticky top-[68px] z-30">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold">
+                            <i class="fa-solid fa-user-check"></i>
+                        </div>
+                        <div>
+                            <span class="text-xs text-slate-400 block">شرکت‌کننده:</span>
+                            <span id="exam-student-name" class="font-bold text-sm sm:text-base text-slate-900">---</span>
+                        </div>
+                    </div>
+
+                    <!-- وضعیت ضبط صدا در لحظه -->
+                    <div id="global-recording-indicator" class="hidden items-center gap-2 px-3.5 py-1.5 rounded-full bg-red-50 border border-red-200 text-red-600 text-xs font-bold">
+                        <span class="w-2.5 h-2.5 rounded-full bg-red-600 recording-pulse"></span>
+                        <span id="recording-question-label">در حال ضبط صدا برای سوال 1...</span>
+                        <button onclick="stopCurrentRecording()" class="mr-2 px-2 py-0.5 bg-red-600 text-white rounded text-[11px] hover:bg-red-700">توقف</button>
+                    </div>
+
+                    <!-- نشانگر وضعیت نظارت ضد تقلب -->
+                    <div id="exam-cheating-badge" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-bold">
+                        <i class="fa-solid fa-shield-check"></i>
+                        <span id="exam-cheating-badge-text">نظارت فعال (۰ خروج)</span>
+                    </div>
+
+                    <!-- تایمر معکوس ۱ ساعته -->
+                    <div class="flex items-center gap-2.5 bg-slate-900 text-white px-4 py-2 rounded-xl shadow-inner">
+                        <i class="fa-regular fa-hourglass-half text-amber-400 animate-pulse"></i>
+                        <div class="text-left">
+                            <span class="text-[10px] text-slate-400 block leading-none">زمان باقی‌مانده</span>
+                            <span id="exam-timer-display" class="font-mono font-bold text-base sm:text-lg tracking-wider text-amber-300">01:00:00</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- لیست سوالات آزمون -->
+                <div id="exam-questions-container" class="space-y-5">
+                    <!-- سوالات به صورت پویا اینجا رندر می‌شوند -->
+                </div>
+
+                <!-- دکمه ثبت نهایی آزمون -->
+                <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4">
+                    <div class="text-xs sm:text-sm text-slate-600">
+                        <p class="font-bold text-slate-800">پایان پاسخگویی؟</p>
+                        <p>پس از ثبت نهایی، امکان بازگشت و تغییر پاسخ‌ها وجود نخواهد داشت.</p>
+                    </div>
+                    <button onclick="confirmFinishExam()" class="w-full sm:w-auto px-8 py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm sm:text-base shadow-lg shadow-emerald-200 transition flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-check-double"></i>
+                        <span>ثبت نهایی و پایان آزمون</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- ۳. صفحه پایان آزمون و کارنامه دانش‌آموز -->
+            <div id="exam-result-card" class="hidden max-w-lg mx-auto bg-white rounded-3xl p-8 shadow-sm border border-slate-200 text-center space-y-6">
+                <div class="w-20 h-20 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-4xl mx-auto">
+                    <i class="fa-solid fa-circle-check"></i>
+                </div>
+                <div>
+                    <h2 class="text-2xl font-bold text-slate-900">آزمون شما با موفقیت ثبت شد!</h2>
+                    <p id="result-student-name" class="text-sm text-slate-500 mt-1">---</p>
+                </div>
+
+                <div class="grid grid-cols-3 gap-3 p-4 rounded-2xl bg-slate-50 border border-slate-200">
+                    <div>
+                        <span class="text-xs text-slate-500 block">نمره از ۱۰</span>
+                        <span id="result-score" class="text-xl font-extrabold text-indigo-600">0</span>
+                    </div>
+                    <div class="border-x border-slate-200">
+                        <span class="text-xs text-slate-500 block">پاسخ صحیح</span>
+                        <span id="result-correct" class="text-xl font-extrabold text-emerald-600">0</span>
+                    </div>
+                    <div>
+                        <span class="text-xs text-slate-500 block">کل سوالات</span>
+                        <span id="result-total" class="text-xl font-extrabold text-slate-700">15</span>
+                    </div>
+                </div>
+
+                <p class="text-xs text-slate-500 leading-relaxed">
+                    پاسخ‌ها، فایل‌های صوتی ضبط‌شده و گزارش نظارتی شما در سیستم ذخیره شد. با تشکر از شرکت شما در آزمون.
+                </p>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- بخش دوم: پنل مدیریت (معلم) -->
+        <!-- ========================================== -->
+        <section id="admin-section" class="hidden space-y-6">
+            
+            <!-- صفحه ورود رمز مدیر -->
+            <div id="admin-login-box" class="max-w-md mx-auto bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-200 text-center space-y-5">
+                <div class="w-14 h-14 rounded-2xl bg-slate-900 text-white flex items-center justify-center text-2xl mx-auto">
+                    <i class="fa-solid fa-lock"></i>
+                </div>
+                <div>
+                    <h2 class="text-xl font-bold text-slate-900">ورود به پنل مدیریت آزمون</h2>
+                    <p class="text-xs text-slate-500 mt-1">برای مدیریت سوالات، مشاهده جدول نمرات و فایل‌های صوتی رمز را وارد کنید</p>
+                </div>
+                <div>
+                    <input type="password" id="admin-password-input" placeholder="رمز عبور (پیش‌فرض: 1234)" class="w-full px-4 py-3 rounded-xl border border-slate-300 text-center font-mono tracking-widest focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none">
+                </div>
+                <button onclick="loginAdmin()" class="w-full py-3 px-6 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm transition">
+                    ورود به پنل
+                </button>
+            </div>
+
+            <!-- داشبورد اصلی مدیریت -->
+            <div id="admin-dashboard" class="hidden space-y-6">
+                
+                <!-- تب‌های داخلی پنل مدیریت -->
+                <div class="flex flex-wrap items-center justify-between gap-4 bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button id="admin-tab-questions-btn" onclick="switchAdminTab('questions')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-indigo-600 text-white transition">
+                            <i class="fa-solid fa-pen-to-square ml-1.5"></i>مدیریت سوالات و زمان
+                        </button>
+                        <button id="admin-tab-results-btn" onclick="switchAdminTab('results')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+                            <i class="fa-solid fa-table-list ml-1.5"></i>جدول نمرات و صداهای ضبط‌شده
+                            <span id="results-count-badge" class="mr-1.5 px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700 text-xs">0</span>
+                        </button>
+                    </div>
+                    <button onclick="logoutAdmin()" class="text-xs text-red-600 hover:text-red-700 font-semibold px-3 py-1.5 rounded-lg hover:bg-red-50 transition">
+                        <i class="fa-solid fa-right-from-bracket ml-1"></i>خروج از پنل
+                    </button>
+                </div>
+
+                <!-- تب ۱: مدیریت سوالات و زمان آزمون -->
+                <div id="admin-tab-questions-content" class="space-y-6">
+                    
+                    <!-- تنظیم زمان آزمون -->
+                    <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-4">
+                        <div>
+                            <h3 class="font-bold text-slate-900 text-sm sm:text-base">تنظیم مدت زمان آزمون</h3>
+                            <p class="text-xs text-slate-500">زمان پیش‌فرض ۶۰ دقیقه (۱ ساعت) است.</p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <input type="number" id="admin-duration-input" min="1" max="300" value="60" class="w-24 px-3 py-2 rounded-xl border border-slate-300 text-center font-bold text-sm">
+                            <span class="text-xs text-slate-600">دقیقه</span>
+                            <button onclick="saveExamDuration()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold transition">
+                                ذخیره زمان
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- فرم افزودن سوال جدید -->
+                    <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm space-y-4">
+                        <h3 class="font-bold text-slate-900 text-base border-b border-slate-100 pb-3">
+                            <i class="fa-solid fa-plus-circle text-indigo-600 ml-1.5"></i>افزودن سوال جدید به آزمون
+                        </h3>
+                        
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">متن سوال:</label>
+                            <textarea id="new-q-text" rows="3" placeholder="متن کامل سوال را اینجا بنویسید..." class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-indigo-500 outline-none text-sm"></textarea>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">گزینه ۱:</label>
+                                <input type="text" id="new-q-opt-0" placeholder="متن گزینه اول" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">گزینه ۲:</label>
+                                <input type="text" id="new-q-opt-1" placeholder="متن گزینه دوم" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">گزینه ۳:</label>
+                                <input type="text" id="new-q-opt-2" placeholder="متن گزینه سوم" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">گزینه ۴:</label>
+                                <input type="text" id="new-q-opt-3" placeholder="متن گزینه چهارم" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm">
+                            </div>
+                        </div>
+
+                        <div class="flex flex-wrap items-center justify-between gap-4 pt-2">
+                            <div class="flex items-center gap-2">
+                                <label class="text-xs font-bold text-slate-700">گزینه صحیح:</label>
+                                <select id="new-q-correct" class="px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold bg-slate-50">
+                                    <option value="0">گزینه ۱</option>
+                                    <option value="1">گزینه ۲</option>
+                                    <option value="2">گزینه ۳</option>
+                                    <option value="3">گزینه ۴</option>
+                                </select>
+                            </div>
+                            <button onclick="addNewQuestion()" class="px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-md shadow-indigo-200 transition">
+                                <i class="fa-solid fa-save ml-1.5"></i>ثبت سوال در آزمون
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- لیست سوالات فعلی آزمون -->
+                    <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                            <h3 class="font-bold text-slate-900 text-base">لیست سوالات فعلی آزمون (<span id="admin-q-count">0</span> سوال)</h3>
+                            <button onclick="resetToDefault15Questions()" class="px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold transition flex items-center gap-1.5">
+                                <i class="fa-solid fa-rotate-left"></i>
+                                <span>بازنشانی به ۱۵ سوال اصلی آزمون</span>
+                            </button>
+                        </div>
+                        <div id="admin-questions-list" class="space-y-3">
+                            <!-- سوالات ثبت شده اینجا نمایش داده می‌شوند -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- تب ۲: نتایج شرکت‌کنندگان و پخش‌کننده صوتی -->
+                <div id="admin-tab-results-content" class="hidden space-y-6">
+                    
+                    <!-- جدول جامع نمرات از ۱۰ و وضعیت تقلب -->
+                    <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+                        <div class="flex flex-wrap items-center justify-between gap-3 mb-4 pb-3 border-b border-slate-100">
+                            <div>
+                                <h3 class="font-bold text-slate-900 text-lg flex items-center gap-2">
+                                    <i class="fa-solid fa-table-list text-indigo-600"></i>
+                                    جدول نمرات و وضعیت تقلب (از ۱۰ نمره)
+                                </h3>
+                                <p class="text-xs text-slate-500 mt-0.5">خلاصه نمرات دانش‌آموزان به همراه تعداد و زمان دقیق خروج از صفحه آزمون</p>
+                            </div>
+                        </div>
+
+                        <div class="overflow-x-auto rounded-xl border border-slate-200">
+                            <table class="w-full text-right border-collapse text-sm">
+                                <thead>
+                                    <tr class="bg-slate-100 text-slate-700 text-xs font-bold border-b border-slate-200">
+                                        <th class="py-3.5 px-4">نام دانش‌آموز</th>
+                                        <th class="py-3.5 px-4 text-center">نمره از ۱۰</th>
+                                        <th class="py-3.5 px-4 text-center">تعداد پاسخ صحیح</th>
+                                        <th class="py-3.5 px-4">وضعیت تقلب / خروج از صفحه</th>
+                                        <th class="py-3.5 px-4">زمان ثبت آزمون</th>
+                                        <th class="py-3.5 px-4 text-center">جزئیات و صداها</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="admin-scores-table-body" class="divide-y divide-slate-200 bg-white">
+                                    <!-- ردیف‌های جدول به صورت پویا ساخته می‌شوند -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- کارت‌های جزئیات کامل پاسخ‌ها و فایل‌های صوتی -->
+                    <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+                        <div class="flex flex-wrap items-center justify-between gap-3 mb-5 pb-3 border-b border-slate-100">
+                            <div>
+                                <h3 class="font-bold text-slate-900 text-lg">جزئیات پاسخ‌برگ و فایل‌های صوتی ضبط‌شده</h3>
+                                <p class="text-xs text-slate-500">بررسی تک‌تک سوالات، گوش دادن به صدای دانش‌آموز هنگام انتخاب گزینه و امکان ریست IP</p>
+                            </div>
+                        </div>
+
+                        <div id="admin-results-list" class="space-y-4">
+                            <!-- کارت‌های نتایج دانش‌آموزان -->
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+    <!-- اسکریپت اصلی برنامه و اتصال به Firebase Firestore -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, getDoc, addDoc, updateDoc, deleteDoc, onSnapshot, collection, getDocs } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // تنظیمات Firebase از محیط اجرایی
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'biology-10-ch3-exam-v2';
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
+
+        let db = null;
+        let auth = null;
+        let currentUser = null;
+
+        // ۱۵ سوال اصلی زیست‌شناسی پایه دهم (فصل سوم: تبادلات گازی) به همراه کلید صحیح
+        const DEFAULT_15_QUESTIONS = [
+            {
+                id: 'bio10_q01',
+                order: 1,
+                text: 'چند مورد جمله زیر را به نادرستی تکمیل می‌کند؟\n«سورفاکتانت (عامل سطح فعال) ..........»\nالف) با شروع به فعالیت تنفسی شش‌ها تولید و ترشح می‌شود.\nب) توسط یاخته‌هایی بدون زوائد غشایی تولید می‌شود.\nج) توسط سلول‌های مجاری میادله‌ای شش‌ها ساخته می‌شود.\nد) در اواخر دوران جنینی و توسط سلول‌های سنگفرشی تولید می‌شود.',
+                options: ['یک مورد', 'دو مورد', 'سه مورد', 'چهار مورد'],
+                correctIndex: 3
+            },
+            {
+                id: 'bio10_q02',
+                order: 2,
+                text: 'کدام گزینه در رابطه با نوعی گیرنده شیمیایی که تحریک آن می‌تواند حاصل‌ضرب حجم جاری در تعداد تنفس در دقیقه را افزایش دهد، به‌درستی بیان شده است؟',
+                options: [
+                    'تنها عامل تحریک این گیرنده‌ها ارسال پیام از گیرنده‌های شیمیایی سرخرگ‌ها است.',
+                    'برخلاف گیرنده‌های فشاری در آغاز سازوکار انعکاسی مربوط به حفظ فشارخون نقش دارد.',
+                    'تحریک این گیرنده‌ها پیام عصبی را به بخشی از مغز ارسال می‌کند که مرکز انعکاس بلع نیز است.',
+                    'این گیرنده‌ها در سرخرگ‌های ناحیه گردن که خون‌رسانی را به سر و مغز بر عهده دارند، قابل‌مشاهده‌اند.'
+                ],
+                correctIndex: 2
+            },
+            {
+                id: 'bio10_q03',
+                order: 3,
+                text: 'چند مورد عبارت زیر را به درستی تکمیل می‌کنند؟\n«در تنفس طبیعی یک انسان سالم، لازم .......... برای انجام فرایندی که درنتیجه کاهش حجم قفسه سینه رخ می‌دهد، ..........»\nالف) است - دستوری از مراکز عصبی تنفس، صادر شود.\nب) نیست - ماهیچه‌های بین‌دنده‌ای داخلی کمک کنند.\nج) است - همه کیسه‌های حبابکی شش‌ها کاملا از هوا خالی شود.\nد) نیست - ماهیچه‌های بین‌دنده‌ای خارجی، منقبض شوند.',
+                options: ['صفر', '۲', '۳', '۱'],
+                correctIndex: 1
+            },
+            {
+                id: 'bio10_q04',
+                order: 4,
+                text: 'چه تعداد از موارد زیر در رابطه با فرآیند تنفس یاخته‌ای در یاخته‌ها صحیح است؟\nالف) در این فرآیند انرژی نهفته در مواد غذایی به انرژی نهفته در ATP تبدیل می‌شود.\nب) با مصرف نوعی کربوهیدرات همراه است.\nج) در صورت عدم دفع برخی از محصولات تولیدی آن، بسیاری از فرآیندهای یاخته‌ای مختل خواهد شد.\nد) با انتقال گروه فسفات به مولکول ADP همراه است.',
+                options: ['۱', '۲', '۳', '۴'],
+                correctIndex: 3
+            },
+            {
+                id: 'bio10_q05',
+                order: 5,
+                text: 'به‌طور معمول، جریان هوای تهویه‌شده در داخل .......... دیده نمی‌شود.',
+                options: [
+                    'کیسه‌های هوادار عقبی کلاغ',
+                    'حفره دهانی قورباغه',
+                    'نایژک انتهایی انسان',
+                    'نایدیس ملخ'
+                ],
+                correctIndex: 0
+            },
+            {
+                id: 'bio10_q06',
+                order: 6,
+                text: 'هوای .......... همانند خون .......... دارای اکسیژن .......... و دارای دی‌اکسیدکربن .......... است.',
+                options: [
+                    'بازدمی - تیره - بیشتر - کمتر',
+                    'دمی - تیره - کمتر - بیشتر',
+                    'بازدمی - روشن - کمتر - بیشتر',
+                    'دمی - روشن - بیشتر - کمتر'
+                ],
+                correctIndex: 3
+            },
+            {
+                id: 'bio10_q07',
+                order: 7,
+                text: 'کدام‌یک از موارد زیر صحیح نیست؟',
+                options: [
+                    'ارسطو معتقد بود که نفس کشیدن باعث خنک‌شدن قلب می‌شود.',
+                    'میزان اکسیژن هوای دمی نسبت به هوای بازدمی بیشتر است.',
+                    'خون تیره جمع‌آوری شده از اندام‌های مختلف به شش‌ها می‌رود.',
+                    'کاهش اکسیژن در بافت‌ها خطرناک‌تر از افزایش کربن دی‌اکسید است.'
+                ],
+                correctIndex: 3
+            },
+            {
+                id: 'bio10_q08',
+                order: 8,
+                text: 'چند مورد از موارد زیر نادرست است؟\nالف) دهانه غضروف C شکل نای، بخش نرم این مجرا بوده که تنها شامل بافت پیوندی می‌باشد.\nب) در نای گوسفند در محل دو نایژه اصلی انشعاب سومی مشاهده می‌شود که به شش راست می‌رود.\nپ) بریدن نایژه اصلی گوسفند به دلیل افزایش بافت پیوندی رشته‌ای، در مقایسه با نای سخت‌تر است.\nت) هر تکه بریده‌شده از شش، شامل سوراخ‌هایی است که به نایژک‌ها، سرخرگ‌ها و سیاهرگ‌ها تعلق دارند.',
+                options: ['۱', '۲', '۳', '۴'],
+                correctIndex: 3
+            },
+            {
+                id: 'bio10_q09',
+                order: 9,
+                text: 'کدام گزینه، عبارت زیر را به درستی تکمیل می‌کند؟\n«به‌طور معمول در انسان سالم، در بخشی از بدن که ..........، اتصال اکسیژن به هموگلوبین ..........»',
+                options: [
+                    'کربن دی‌اکسید برای مبادله بین خون و هوا از دیواره یاخته‌ها عبور می‌کند - قطع می‌شود.',
+                    'غلظت اکسیژن خون بیشتر از محیط اطراف است - برقرار می‌شود.',
+                    'غلظت اکسیژن در هوای موجود در حبابک‌ها زیاد است - قطع می‌شود.',
+                    'واکنش آزاد شدن کربن دی‌اکسید از یون بی‌کربنات انجام می‌شود - برقرار می‌شود.'
+                ],
+                correctIndex: 3
+            },
+            {
+                id: 'bio10_q10',
+                order: 10,
+                text: 'باتوجه به مطالب فصل ۳ زیست‌شناسی دهم، در جانور بالغی که ..........، به‌طور طبیعی ..........، دور از انتظار است.',
+                options: [
+                    'ورود آب به دهان آن، برای تبادل گازها ضرورت دارد - شکل‌گیری کوچک‌ترین رگ‌های خونی در دستگاه تنفس آن، بین دو سرخرگ حاوی جریان خون',
+                    'چند روش تنفس مختلف را در طول زندگی خود تجربه می‌نماید - حجیم‌تر شدن حفره دهانی، نسبت به هر یک از شش‌ها، قبل از بسته شدن سوراخ‌های بینی',
+                    'اطراف لوله‌های اختصاصی‌شده برای جریان هوا را مایع همولنف احاطه می‌کند - ورود هوای تهویه‌نشده به مجرای تنفسی، از مسیری غیر از منفذهای سطحی',
+                    'تبادل گازهای تنفسی را به کمک آبشش‌ها انجام می‌دهد - وجود سازوکار تهویه‌ای برای برقرار شدن جریان پیوسته‌ای از هوای تازه در مجاورت برجستگی‌های پوستی'
+                ],
+                correctIndex: 3
+            },
+            {
+                id: 'bio10_q11',
+                order: 11,
+                text: 'در ارتباط با یکی از نایژه‌های اصلی انسان که نسبت به نایژه دیگر، طول بیشتر و قطر کمتری دارد، چند مورد صحیح است؟\nالف) در درون ریه‌ای که دو لوب دارد، انشعاب می‌یابد.\nب) در دیواره آن، قطعات غضروفی متعددی وجود دارد.\nپ) در ابتدا، نایژک‌هایی را ایجاد می‌کند که به بخش مبادله‌ای تعلق دارند.\nت) می‌تواند در پی فعالیت ماهیچه ناحیه گردن، به ورود هوا به داخل ریه کمک نماید.',
+                options: ['۱', '۲', '۳', '۴'],
+                correctIndex: 2
+            },
+            {
+                id: 'bio10_q12',
+                order: 12,
+                text: 'چند مورد از موارد زیر صحیح نیست؟\nآ) حنجره در ابتدای حلق قرار دارد و دو کار مهم در تنفس انجام می‌دهد.\nب) دیواره نای حلقه‌های غضروفی شبیه نعل اسب دارد.\nج) مجرای نای همیشه باز نیست.\nد) دهانه حلقه‌های غضروفی نای به سمت نایژه اصلی است.',
+                options: ['یک', 'دو', 'سه', 'چهار'],
+                correctIndex: 2
+            },
+            {
+                id: 'bio10_q13',
+                order: 13,
+                text: 'در بین سازوکارهای تهویه‌ای ..........',
+                options: [
+                    'کیسه‌های هوادار عقاب نسبت به کیسه‌های هوادار پستانداران، کارایی تنفس را به میزان بیشتری افزایش داده است.',
+                    'در انسان هوا به‌وسیله مکش حاصل از فشار منفی قفسه سینه، وارد شش‌ها می‌شود.',
+                    'شش‌های پرندگان در مجاورت انتهایی‌ترین کیسه‌های هوادار قرار دارد تا هوا با فشار وارد آن‌ها شود.',
+                    'پمپ فشار مثبت در قورباغه به کمک ماهیچه‌های دهان و بینی قورباغه ایجاد می‌شود.'
+                ],
+                correctIndex: 1
+            },
+            {
+                id: 'bio10_q14',
+                order: 14,
+                text: 'در متن زیر کدام‌یک از گزاره‌ها نادرست است؟\n«درشت‌خوارها، یاخته‌هایی متحرک هستند که در دستگاه تنفسی انسان، تنها در مویرگ‌های کیسه‌های حبابکی قرار دارند. (الف) این یاخته‌ها خط دفاعی تنفس انسان محسوب شده و قدرت بیگانه‌خواری دارند. (ب) ضمناً علاوه‌بر دستگاه تنفسی انسان در سایر نقاط بدن نیز مشاهده می‌شوند (پ) و یکی از سه گروه یاخته‌های تشکیل‌دهنده دیواره حبابک‌ها در شش‌ها می‌باشند. (ت)»',
+                options: [
+                    'الف و ب',
+                    'الف، ب و ت',
+                    'الف و ت',
+                    'الف، پ و ت'
+                ],
+                correctIndex: 2
+            },
+            {
+                id: 'bio10_q15',
+                order: 15,
+                text: 'کدام گزینه عبارت زیر را به‌درستی تکمیل می‌کنند؟\n«هرگاه ماهیچه .......... در حالت .......... است، می‌توان گفت ..........»',
+                options: [
+                    'میان‌بند - استراحت - امکان ارتعاش تارهای صوتی در حنجره وجود ندارد.',
+                    'ناحیه گردن - استراحت - حجم شش‌ها به دلیل پیروی از حرکات قفسه سینه، در حال کاهش است.',
+                    'ناحیه شکم - انقباض - فاصله جناغ و ستون مهره‌ها در حال کاهش است.',
+                    'بین‌دنده‌ای خارجی - انقباض - ۳۵۰ml از هوای دمی به تبادل گازهای تنفسی با خون می‌پردازد.'
+                ],
+                correctIndex: 2
+            }
+        ];
+
+        // وضعیت داخلی برنامه
+        let state = {
+            questions: [...DEFAULT_15_QUESTIONS],
+            results: [],
+            examDuration: 60, // دقیقه
+            userIp: '',
+            deviceId: '',
+            studentName: '',
+            isExamStarted: false,
+            isExamFinished: false,
+            answers: {}, // { questionId: optionIndex }
+            recordings: {}, // { questionId: base64AudioString }
+            exitCount: 0,
+            exitLogs: [], // آرایه‌ای از زمان‌های خروج
+            lastViolationTime: 0,
+            timerInterval: null,
+            remainingSeconds: 3600,
+            adminLoggedIn: false,
+            currentResultDocId: null
+        };
+
+        // متغیرهای ضبط صدا (MediaRecorder)
+        let mediaStream = null;
+        let mediaRecorder = null;
+        let audioChunks = [];
+        let activeRecordingQuestionId = null;
+
+        // ==========================================
+        // ۱. راه‌اندازی اولیه، احراز هویت و همگام‌سازی ابری
+        // ==========================================
+        async function initApp() {
+            generateDeviceFingerprint();
+            fetchUserIP();
+            updateUIWithQuestions();
+
+            if (!firebaseConfig) {
+                console.warn("Firebase config not found, running in local fallback mode.");
+                return;
+            }
+
+            try {
+                const app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+
+                // احراز هویت اجباری قبل از هرگونه دسترسی به دیتابیس
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+                currentUser = auth.currentUser;
+
+                if (currentUser) {
+                    await ensureBio15QuestionsSeeded();
+                    setupRealtimeListeners();
+                }
+            } catch (err) {
+                console.error("Firebase init error:", err);
+                showToast("خطا در اتصال به سرور ابری، حالت آفلاین فعال شد.", "error");
+            }
+        }
+
+        // تضمین جایگزینی ۱۵ سوال زیست‌شناسی در دیتابیس ابری (و پاکسازی سوالات آزمایشی قبلی)
+        async function ensureBio15QuestionsSeeded() {
+            if (!currentUser) return;
+            const metaRef = doc(db, 'artifacts', appId, 'public', 'data', 'settings', 'exam_meta');
+            const metaSnap = await getDoc(metaRef);
+
+            // بررسی نسخه مجموعه سوالات (نسخه bio10_ch3_15q)
+            if (!metaSnap.exists() || metaSnap.data().questionSetVersion !== 'bio10_ch3_15q') {
+                const qCol = collection(db, 'artifacts', appId, 'public', 'data', 'questions');
+                const existingDocs = await getDocs(qCol);
+                for (const d of existingDocs.docs) {
+                    await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'questions', d.id));
+                }
+
+                for (const q of DEFAULT_15_QUESTIONS) {
+                    await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'questions', q.id), {
+                        text: q.text,
+                        options: q.options,
+                        correctIndex: q.correctIndex,
+                        order: q.order
+                    });
+                }
+
+                await setDoc(metaRef, {
+                    duration: 60,
+                    title: 'آزمون زیست‌شناسی دهم - فصل سوم (تبادلات گازی)',
+                    questionSetVersion: 'bio10_ch3_15q'
+                }, { merge: true });
+            }
+        }
+
+        // شنود لحظه‌ای تغییرات سوالات، تنظیمات و نتایج از Firestore
+        function setupRealtimeListeners() {
+            if (!currentUser) return;
+
+            // شنود تنظیمات آزمون
+            const metaRef = doc(db, 'artifacts', appId, 'public', 'data', 'settings', 'exam_meta');
+            onSnapshot(metaRef, (snap) => {
+                if (snap.exists() && snap.data().duration) {
+                    state.examDuration = Number(snap.data().duration);
+                    document.getElementById('admin-duration-input').value = state.examDuration;
+                    document.getElementById('entry-duration-label').textContent = `${state.examDuration} دقیقه (${(state.examDuration / 60).toFixed(1).replace('.0', '')} ساعت)`;
+                }
+            }, (err) => console.error("Settings listener error:", err));
+
+            // شنود سوالات
+            const qCol = collection(db, 'artifacts', appId, 'public', 'data', 'questions');
+            onSnapshot(qCol, (snapshot) => {
+                const fetched = [];
+                snapshot.forEach(d => {
+                    fetched.push({ id: d.id, ...d.data() });
+                });
+                fetched.sort((a, b) => (a.order || 0) - (b.order || 0));
+                if (fetched.length > 0) {
+                    state.questions = fetched;
+                }
+                updateUIWithQuestions();
+            }, (err) => console.error("Questions listener error:", err));
+
+            // شنود نتایج و IP های ثبت شده
+            const resCol = collection(db, 'artifacts', appId, 'public', 'data', 'results');
+            onSnapshot(resCol, (snapshot) => {
+                const fetchedRes = [];
+                snapshot.forEach(d => {
+                    fetchedRes.push({ id: d.id, ...d.data() });
+                });
+                fetchedRes.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+                state.results = fetchedRes;
+                document.getElementById('results-count-badge').textContent = state.results.length;
+                renderAdminScoresTable();
+                renderAdminResults();
+                checkIfIpBlocked();
+            }, (err) => console.error("Results listener error:", err));
+        }
+
+        function updateUIWithQuestions() {
+            document.getElementById('entry-questions-count').textContent = `${state.questions.length} سوال`;
+            document.getElementById('admin-q-count').textContent = state.questions.length;
+            renderAdminQuestions();
+            if (state.isExamStarted && !state.isExamFinished) {
+                renderExamQuestions();
+            }
+        }
+
+        // ==========================================
+        // ۲. دریافت و بررسی IP تکراری
+        // ==========================================
+        function generateDeviceFingerprint() {
+            const raw = [
+                navigator.userAgent,
+                navigator.language,
+                screen.width + 'x' + screen.height,
+                Intl.DateTimeFormat().resolvedOptions().timeZone
+            ].join('|');
+            let hash = 0;
+            for (let i = 0; i < raw.length; i++) {
+                hash = ((hash << 5) - hash) + raw.charCodeAt(i);
+                hash |= 0;
+            }
+            state.deviceId = 'DEV-' + Math.abs(hash).toString(16).toUpperCase();
+        }
+
+        async function fetchUserIP() {
+            const ipDisplay = document.getElementById('user-ip-display');
+            const ipBadge = document.getElementById('ip-badge');
+            const ipIcon = document.getElementById('ip-status-icon');
+
+            try {
+                const response = await fetch('https://api.ipify.org?format=json');
+                const data = await response.json();
+                state.userIp = data.ip;
+            } catch (e) {
+                try {
+                    const res2 = await fetch('https://ipapi.co/json/');
+                    const data2 = await res2.json();
+                    state.userIp = data2.ip;
+                } catch (e2) {
+                    state.userIp = state.deviceId;
+                }
+            }
+
+            ipDisplay.textContent = state.userIp;
+            ipIcon.innerHTML = '<i class="fa-solid fa-shield-check"></i>';
+            ipIcon.className = 'w-8 h-8 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center';
+            ipBadge.textContent = 'تأیید شده';
+            ipBadge.className = 'px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-700';
+
+            checkIfIpBlocked();
+        }
+
+        function checkIfIpBlocked() {
+            if (!state.userIp || state.isExamStarted) return;
+
+            const alreadyTaken = state.results.some(r =>
+                (r.ip && r.ip === state.userIp) ||
+                (r.deviceId && r.deviceId === state.deviceId && r.ip === state.userIp)
+            );
+
+            const blockedAlert = document.getElementById('ip-blocked-alert');
+            const formContainer = document.getElementById('entry-form-container');
+            const ipBadge = document.getElementById('ip-badge');
+            const ipIcon = document.getElementById('ip-status-icon');
+
+            if (alreadyTaken) {
+                blockedAlert.classList.remove('hidden');
+                formContainer.classList.add('hidden');
+                ipBadge.textContent = 'تکراری (مسدود)';
+                ipBadge.className = 'px-2.5 py-1 rounded-full text-xs font-semibold bg-red-100 text-red-700';
+                ipIcon.innerHTML = '<i class="fa-solid fa-xmark"></i>';
+                ipIcon.className = 'w-8 h-8 rounded-full bg-red-100 text-red-600 flex items-center justify-center';
+            } else {
+                blockedAlert.classList.add('hidden');
+                formContainer.classList.remove('hidden');
+            }
+        }
+
+        // ==========================================
+        // ۳. سیستم ضد تقلب (تشخیص خروج از صفحه و مسدودسازی کپی)
+        // ==========================================
+        function setupAntiCheatingListeners() {
+            document.addEventListener('visibilitychange', () => {
+                if (document.hidden) {
+                    recordCheatingViolation('تغییر تب یا مینیمایز کردن صفحه');
+                }
+            });
+
+            window.addEventListener('blur', () => {
+                recordCheatingViolation('خروج از پنجره مرورگر');
+            });
+
+            document.addEventListener('contextmenu', (e) => {
+                if (state.isExamStarted && !state.isExamFinished) {
+                    e.preventDefault();
+                    showToast('راست‌کلیک در زمان برگزاری آزمون مجاز نیست.', 'warning');
+                }
+            });
+
+            ['copy', 'cut'].forEach(evtName => {
+                document.addEventListener(evtName, (e) => {
+                    if (state.isExamStarted && !state.isExamFinished) {
+                        e.preventDefault();
+                        showToast('کپی کردن متن سوالات مجاز نیست.', 'warning');
+                    }
+                });
+            });
+        }
+
+        async function recordCheatingViolation(reason) {
+            if (!state.isExamStarted || state.isExamFinished) return;
+
+            const now = Date.now();
+            if (now - state.lastViolationTime < 2000) return;
+            state.lastViolationTime = now;
+
+            state.exitCount += 1;
+            const timeFormatted = new Date().toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            const logEntry = `خروج از صفحه آزمون در ساعت ${timeFormatted} (${reason})`;
+            state.exitLogs.push(logEntry);
+
+            const badge = document.getElementById('exam-cheating-badge');
+            const badgeText = document.getElementById('exam-cheating-badge-text');
+            if (badge && badgeText) {
+                badge.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-red-50 border border-red-300 text-red-700 text-xs font-bold animate-pulse';
+                badgeText.textContent = `تخلف ثبت شد (${state.exitCount} بار خروج)`;
+            }
+
+            document.getElementById('modal-exit-count').textContent = state.exitCount;
+            const modal = document.getElementById('cheating-warning-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+
+            if (currentUser && state.currentResultDocId) {
+                try {
+                    await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'results', state.currentResultDocId), {
+                        exitCount: state.exitCount,
+                        exitLogs: state.exitLogs
+                    });
+                } catch (e) {
+                    console.error("Failed to sync cheating log:", e);
+                }
+            }
+        }
+
+        window.closeCheatingModal = function() {
+            const modal = document.getElementById('cheating-warning-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        };
+
+        // ==========================================
+        // ۴. مدیریت ضبط صدا (MediaRecorder)
+        // ==========================================
+        function getMicCompatibilityError() {
+            if (!window.isSecureContext) {
+                return 'این صفحه در اتصال امن HTTPS اجرا نشده است. آزمون باید از یک آدرس HTTPS باز شود؛ باز کردن مستقیم فایل HTML برای ضبط صدا قابل اتکا نیست.';
+            }
+            if (!navigator.mediaDevices || typeof navigator.mediaDevices.getUserMedia !== 'function') {
+                return 'این مرورگر امکان دسترسی به میکروفون را ارائه نمی‌کند. لطفاً از نسخه به‌روز Safari در iPhone/iPad یا Chrome/Edge در Android و رایانه استفاده کنید.';
+            }
+            if (typeof window.MediaRecorder === 'undefined') {
+                return 'ضبط‌کننده صوتی در این مرورگر پشتیبانی نمی‌شود. لطفاً مرورگر را به‌روز کنید یا از مرورگر دیگری استفاده کنید.';
+            }
+            return '';
+        }
+
+        function chooseAudioMimeType() {
+            if (!window.MediaRecorder || typeof MediaRecorder.isTypeSupported !== 'function') return '';
+            // Safari/iOS معمولاً MP4/AAC را ترجیح می‌دهد؛ Chrome/Firefox معمولاً WebM/Opus.
+            const candidates = [
+                'audio/mp4;codecs=mp4a.40.2',
+                'audio/mp4',
+                'audio/webm;codecs=opus',
+                'audio/webm'
+            ];
+            return candidates.find(type => MediaRecorder.isTypeSupported(type)) || '';
+        }
+
+        window.requestMicPermission = async function() {
+            const dot = document.getElementById('mic-status-dot');
+            const text = document.getElementById('mic-status-text');
+            const compatibilityError = getMicCompatibilityError();
+
+            if (compatibilityError) {
+                dot.className = 'w-2.5 h-2.5 rounded-full bg-red-500';
+                text.textContent = 'ضبط صدا در این آدرس/مرورگر در دسترس نیست';
+                text.className = 'text-red-600 font-bold';
+                showToast(compatibilityError, 'error');
+                return false;
+            }
+
+            try {
+                if (mediaStream) {
+                    mediaStream.getTracks().forEach(track => track.stop());
+                    mediaStream = null;
+                }
+                mediaStream = await navigator.mediaDevices.getUserMedia({
+                    audio: {
+                        echoCancellation: true,
+                        noiseSuppression: true,
+                        autoGainControl: true
+                    }
+                });
+                dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-500';
+                text.textContent = 'میکروفون آماده و متصل است';
+                text.className = 'text-emerald-700 font-bold';
+                showToast('دسترسی به میکروفون با موفقیت تأیید شد.', 'success');
+                return true;
+            } catch (err) {
+                mediaStream = null;
+                dot.className = 'w-2.5 h-2.5 rounded-full bg-red-500';
+                text.className = 'text-red-600 font-bold';
+
+                let message = 'دسترسی میکروفون برقرار نشد.';
+                if (err && (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError')) {
+                    text.textContent = 'مجوز میکروفون داده نشده است';
+                    message = 'مجوز میکروفون رد شده است. از تنظیمات سایت در مرورگر، Microphone را روی Allow قرار دهید و صفحه را دوباره بارگذاری کنید.';
+                } else if (err && (err.name === 'NotFoundError' || err.name === 'DevicesNotFoundError')) {
+                    text.textContent = 'میکروفونی پیدا نشد';
+                    message = 'هیچ میکروفون فعالی پیدا نشد. اتصال میکروفون یا تنظیمات ورودی صدا را بررسی کنید.';
+                } else if (err && err.name === 'NotReadableError') {
+                    text.textContent = 'میکروفون در دسترس نیست';
+                    message = 'میکروفون احتمالاً توسط برنامه دیگری در حال استفاده است. برنامه‌های تماس یا ضبط صدا را ببندید و دوباره امتحان کنید.';
+                } else {
+                    text.textContent = 'اتصال میکروفون ناموفق بود';
+                    message += ' خطای مرورگر: ' + (err?.name || 'نامشخص');
+                }
+                showToast(message, 'error');
+                console.error('Microphone permission error:', err);
+                return false;
+            }
+        };
+
+        async function startRecordingForQuestion(questionId, questionIndex) {
+            if (mediaRecorder && mediaRecorder.state === 'recording') {
+                await stopCurrentRecording();
+            }
+
+            if (!mediaStream) {
+                const granted = await window.requestMicPermission();
+                if (!granted) return;
+            }
+
+            try {
+                audioChunks = [];
+                activeRecordingQuestionId = questionId;
+
+                const mimeType = chooseAudioMimeType();
+                const recorderOptions = { audioBitsPerSecond: 24000 };
+                if (mimeType) recorderOptions.mimeType = mimeType;
+
+                mediaRecorder = new MediaRecorder(mediaStream, recorderOptions);
+
+                mediaRecorder.ondataavailable = (event) => {
+                    if (event.data && event.data.size > 0) {
+                        audioChunks.push(event.data);
+                    }
+                };
+
+                mediaRecorder.onstop = () => {
+                    const recordedType = mediaRecorder.mimeType || audioChunks[0]?.type || 'application/octet-stream';
+                    const blob = new Blob(audioChunks, { type: recordedType });
+                    const reader = new FileReader();
+                    reader.readAsDataURL(blob);
+                    reader.onloadend = () => {
+                        const base64Audio = reader.result;
+                        if (base64Audio && base64Audio.length < 700000) {
+                            state.recordings[questionId] = base64Audio;
+                            renderExamQuestions();
+                            showToast(`صدای سوال ${questionIndex + 1} ضبط و ذخیره شد.`, 'success');
+                        } else {
+                            showToast('حجم فایل صوتی زیاد بود؛ کوتاه‌تر ضبط کنید.', 'warning');
+                            renderExamQuestions();
+                        }
+                    };
+                };
+
+                mediaRecorder.start();
+                renderExamQuestions();
+
+                const globalInd = document.getElementById('global-recording-indicator');
+                globalInd.classList.remove('hidden');
+                globalInd.classList.add('flex');
+                document.getElementById('recording-question-label').textContent = `در حال ضبط صدا برای سوال ${questionIndex + 1}...`;
+
+            } catch (err) {
+                console.error("Recording start failed:", err);
+                showToast('خطا در شروع ضبط صدا.', 'error');
+            }
+        }
+
+        window.stopCurrentRecording = function() {
+            return new Promise((resolve) => {
+                const globalInd = document.getElementById('global-recording-indicator');
+                globalInd.classList.add('hidden');
+                globalInd.classList.remove('flex');
+
+                if (mediaRecorder && mediaRecorder.state === 'recording') {
+                    mediaRecorder.addEventListener('stop', () => resolve(), { once: true });
+                    mediaRecorder.stop();
+                    activeRecordingQuestionId = null;
+                } else {
+                    resolve();
+                }
+            });
+        };
+
+        window.toggleManualRecording = async function(questionId, questionIndex) {
+            if (activeRecordingQuestionId === questionId && mediaRecorder && mediaRecorder.state === 'recording') {
+                await window.stopCurrentRecording();
+            } else {
+                await startRecordingForQuestion(questionId, questionIndex);
+            }
+        };
+
+        // ==========================================
+        // ۵. جریان برگزاری آزمون دانش‌آموز
+        // ==========================================
+        window.startExam = async function() {
+            const nameInput = document.getElementById('student-name-input').value.trim();
+            if (!nameInput || nameInput.length < 3) {
+                showToast('لطفاً نام و نام خانوادگی کامل خود را وارد کنید.', 'error');
+                document.getElementById('student-name-input').focus();
+                return;
+            }
+
+            if (state.questions.length === 0) {
+                showToast('هنوز سوالی در آزمون تعریف نشده است.', 'error');
+                return;
+            }
+
+            if (!mediaStream || !mediaStream.active) {
+                const granted = await window.requestMicPermission();
+                if (!granted || !mediaStream || !mediaStream.active) {
+                    showToast('برای شروع آزمون باید ابتدا دسترسی میکروفون را فعال کنید.', 'error');
+                    return;
+                }
+            }
+
+            if (typeof MediaRecorder === 'undefined') {
+                showToast('مرورگر شما ضبط صدا را پشتیبانی نمی‌کند؛ لطفاً مرورگر را به‌روز کنید.', 'error');
+                return;
+            }
+
+            state.studentName = nameInput;
+            state.isExamStarted = true;
+            state.exitCount = 0;
+            state.exitLogs = [];
+            state.remainingSeconds = state.examDuration * 60;
+
+            // ثبت اولیه IP و نام در دیتابیس برای قفل کردن ورود مجدد
+            if (currentUser) {
+                try {
+                    const docRef = await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'results'), {
+                        studentName: state.studentName,
+                        ip: state.userIp,
+                        deviceId: state.deviceId,
+                        status: 'in_progress',
+                        score: 0,
+                        correctCount: 0,
+                        totalQuestions: state.questions.length,
+                        exitCount: 0,
+                        exitLogs: [],
+                        answers: {},
+                        recordings: {},
+                        timestamp: Date.now(),
+                        dateStr: new Date().toLocaleString('fa-IR')
+                    });
+                    state.currentResultDocId = docRef.id;
+                } catch (e) {
+                    console.error("Error locking IP on start:", e);
+                }
+            }
+
+            document.getElementById('student-entry-card').classList.add('hidden');
+            document.getElementById('exam-environment').classList.remove('hidden');
+            document.getElementById('exam-student-name').textContent = state.studentName;
+
+            renderExamQuestions();
+            startTimer();
+            showToast('موفق باشی! هل نکن و با خیال راحت امتحان بده، زمان کافی داری🌸', 'success');
+        };
+
+        function renderExamQuestions() {
+            const container = document.getElementById('exam-questions-container');
+            container.innerHTML = state.questions.map((q, idx) => {
+                const selectedOpt = state.answers[q.id];
+                const hasRecording = !!state.recordings[q.id];
+                const isRecordingThis = activeRecordingQuestionId === q.id && mediaRecorder && mediaRecorder.state === 'recording';
+
+                let headerStatusHTML = '<span class="text-xs text-slate-400">ابتدا یک گزینه را انتخاب کنید</span>';
+                if (isRecordingThis) {
+                    headerStatusHTML = '<span class="text-xs font-bold text-red-600 flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-red-600 recording-pulse"></span>در حال ضبط توضیح صوتی...</span>';
+                } else if (hasRecording) {
+                    headerStatusHTML = '<span class="text-xs font-bold text-emerald-600"><i class="fa-solid fa-check-circle ml-1"></i>توضیح صوتی ذخیره شد</span>';
+                } else if (selectedOpt !== undefined) {
+                    headerStatusHTML = '<span class="text-xs font-bold text-amber-600"><i class="fa-solid fa-microphone-lines ml-1"></i>در انتظار ضبط صدا کنار گزینه انتخابی</span>';
+                }
+
+                return `
+                    <div id="question-card-${q.id}" class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm transition-all hover:border-indigo-200">
+                        <div class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-4 border-b border-slate-100">
+                            <div class="flex items-center gap-2.5">
+                                <span class="w-8 h-8 rounded-xl bg-indigo-600 text-white font-bold text-sm flex items-center justify-center shadow-sm">
+                                    ${idx + 1}
+                                </span>
+                                <span class="text-xs font-bold text-slate-400">سوال شماره ${idx + 1} از ${state.questions.length}</span>
+                            </div>
+
+                            <div>
+                                ${headerStatusHTML}
+                            </div>
+                        </div>
+
+                        <!-- متن سوال (با حفظ خطوط جدید برای موارد الف، ب، ج، د) -->
+                        <div class="text-slate-900 font-bold text-sm sm:text-base leading-loose mb-5 whitespace-pre-line">
+                            ${escapeHTML(q.text)}
+                        </div>
+
+                        <!-- گزینه‌های چهارگانه به همراه آیکون ضبط صدا کنار گزینه انتخاب‌شده -->
+                        <div class="grid grid-cols-1 gap-3">
+                            ${q.options.map((opt, optIdx) => {
+                                const isSelected = selectedOpt === optIdx;
+
+                                let recordActionHTML = '';
+                                if (isSelected) {
+                                    if (isRecordingThis) {
+                                        recordActionHTML = `
+                                            <button type="button" onclick="event.stopPropagation(); toggleManualRecording('${q.id}', ${idx})"
+                                                class="flex-shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold shadow-md recording-pulse transition"
+                                                title="توقف ضبط صدا">
+                                                <i class="fa-solid fa-stop"></i>
+                                                <span>توقف ضبط</span>
+                                            </button>
+                                        `;
+                                    } else if (hasRecording) {
+                                        recordActionHTML = `
+                                            <div class="flex-shrink-0 flex items-center gap-2" onclick="event.stopPropagation()">
+                                                <span class="hidden sm:inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 bg-emerald-100 px-2.5 py-1 rounded-lg">
+                                                    <i class="fa-solid fa-check"></i>ضبط شد
+                                                </span>
+                                                <button type="button" onclick="toggleManualRecording('${q.id}', ${idx})"
+                                                    class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition"
+                                                    title="ضبط مجدد صدا برای این گزینه">
+                                                    <i class="fa-solid fa-microphone"></i>
+                                                    <span>ضبط مجدد</span>
+                                                </button>
+                                            </div>
+                                        `;
+                                    } else {
+                                        recordActionHTML = `
+                                            <button type="button" onclick="event.stopPropagation(); toggleManualRecording('${q.id}', ${idx})"
+                                                class="flex-shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-md shadow-indigo-200 transition"
+                                                title="شروع ضبط صدا">
+                                                <i class="fa-solid fa-microphone"></i>
+                                                <span>ضبط صدا</span>
+                                            </button>
+                                        `;
+                                    }
+                                }
+
+                                return `
+                                    <div onclick="selectAnswer('${q.id}', ${optIdx}, ${idx})" role="button" tabindex="0"
+                                        class="w-full text-right p-3.5 sm:p-4 rounded-xl border-2 transition-all flex items-center justify-between gap-3 cursor-pointer ${isSelected ? 'border-indigo-600 bg-indigo-50/70 text-indigo-950 shadow-sm' : 'border-slate-200 hover:border-indigo-300 hover:bg-slate-50 text-slate-700'}">
+                                        <div class="flex items-center gap-3.5 flex-1">
+                                            <span class="w-7 h-7 rounded-lg flex-shrink-0 flex items-center justify-center text-xs font-bold ${isSelected ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-600'}">
+                                                ${optIdx + 1}
+                                            </span>
+                                            <span class="text-sm font-medium leading-relaxed">${escapeHTML(opt)}</span>
+                                        </div>
+                                        ${recordActionHTML}
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // انتخاب گزینه بدون شروع خودکار ضبط (آیکون ضبط صدا کنار گزینه انتخاب‌شده ظاهر می‌شود)
+        window.selectAnswer = async function(questionId, optionIndex, questionIndex) {
+            if (activeRecordingQuestionId && activeRecordingQuestionId !== questionId && mediaRecorder && mediaRecorder.state === 'recording') {
+                await window.stopCurrentRecording();
+            }
+
+            const prevAnswer = state.answers[questionId];
+            if (prevAnswer !== undefined && prevAnswer !== optionIndex) {
+                if (activeRecordingQuestionId === questionId && mediaRecorder && mediaRecorder.state === 'recording') {
+                    await window.stopCurrentRecording();
+                }
+                delete state.recordings[questionId];
+            }
+
+            state.answers[questionId] = optionIndex;
+            renderExamQuestions();
+        };
+
+        // تایمر معکوس ۱ ساعته
+        function startTimer() {
+            updateTimerDisplay();
+            state.timerInterval = setInterval(() => {
+                state.remainingSeconds--;
+                updateTimerDisplay();
+
+                if (state.remainingSeconds <= 0) {
+                    clearInterval(state.timerInterval);
+                    showToast('زمان ۱ ساعته آزمون به پایان رسید! در حال ثبت پاسخ‌ها...', 'warning');
+                    finishExam();
+                }
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            const hrs = Math.floor(state.remainingSeconds / 3600);
+            const mins = Math.floor((state.remainingSeconds % 3600) / 60);
+            const secs = state.remainingSeconds % 60;
+            const formatted = [hrs, mins, secs].map(v => String(v).padStart(2, '0')).join(':');
+            const displayEl = document.getElementById('exam-timer-display');
+            displayEl.textContent = formatted;
+
+            if (state.remainingSeconds < 300) {
+                displayEl.className = 'font-mono font-bold text-base sm:text-lg tracking-wider text-red-400 animate-pulse';
+            }
+        }
+
+        window.confirmFinishExam = function() {
+            // بررسی اینکه آیا در حال حاضر ضبط صدایی فعال است یا خیر
+            if (mediaRecorder && mediaRecorder.state === 'recording') {
+                showToast('ابتدا ضبط صدای در حال انجام را متوقف کنید و سپس آزمون را ثبت نمایید.', 'error');
+                return;
+            }
+
+            // بررسی سوالاتی که گزینه انتخاب شده‌اند ولی صدای آن‌ها ضبط نشده است
+            const missingAudioQuestions = [];
+            let firstMissingQuestionId = null;
+
+            state.questions.forEach((q, idx) => {
+                const isAnswered = state.answers[q.id] !== undefined;
+                const hasRecording = !!state.recordings[q.id];
+                if (isAnswered && !hasRecording) {
+                    missingAudioQuestions.push(idx + 1);
+                    if (!firstMissingQuestionId) {
+                        firstMissingQuestionId = q.id;
+                    }
+                }
+            });
+
+            if (missingAudioQuestions.length > 0) {
+                const qListText = missingAudioQuestions.join('، ');
+                showToast(`خطا: صدای سوالات شماره (${qListText}) ضبط نشده است! لطفاً برای همه سوالات پاسخ‌داده‌شده صدا ضبط کنید.`, 'error');
+
+                if (firstMissingQuestionId) {
+                    const cardEl = document.getElementById(`question-card-${firstMissingQuestionId}`);
+                    if (cardEl) {
+                        cardEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                        cardEl.classList.add('ring-2', 'ring-red-500');
+                        setTimeout(() => cardEl.classList.remove('ring-2', 'ring-red-500'), 2500);
+                    }
+                }
+                return;
+            }
+
+            const answeredCount = Object.keys(state.answers).length;
+            const totalCount = state.questions.length;
+            const msg = answeredCount < totalCount
+                ? `شما به ${answeredCount} سوال از ${totalCount} سوال پاسخ داده‌اید (و صدای همه آن‌ها ضبط شده است). آیا مطمئن هستید که می‌خواهید آزمون را به پایان برسانید؟`
+                : 'تمامی سوالات پاسخ داده شده و فایل‌های صوتی آن‌ها ضبط شده‌اند. آیا مایل به ثبت نهایی آزمون هستید؟';
+
+            showConfirmModal('ثبت نهایی آزمون', msg, () => {
+                finishExam();
+            });
+        };
+
+        async function finishExam() {
+            if (state.isExamFinished) return;
+            state.isExamFinished = true;
+            clearInterval(state.timerInterval);
+
+            await window.stopCurrentRecording();
+            if (mediaStream) {
+                mediaStream.getTracks().forEach(track => track.stop());
+            }
+
+            // محاسبه نمره از ۱۰
+            let correctCount = 0;
+            state.questions.forEach(q => {
+                if (state.answers[q.id] === q.correctIndex) {
+                    correctCount++;
+                }
+            });
+            const total = state.questions.length;
+            const score = total > 0 ? Math.round((correctCount / total) * 10 * 100) / 100 : 0;
+
+            if (currentUser) {
+                try {
+                    const payload = {
+                        studentName: state.studentName,
+                        ip: state.userIp,
+                        deviceId: state.deviceId,
+                        status: 'completed',
+                        score: score,
+                        correctCount: correctCount,
+                        totalQuestions: total,
+                        exitCount: state.exitCount,
+                        exitLogs: state.exitLogs,
+                        answers: state.answers,
+                        recordings: state.recordings,
+                        timestamp: Date.now(),
+                        dateStr: new Date().toLocaleString('fa-IR')
+                    };
+
+                    if (state.currentResultDocId) {
+                        await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'results', state.currentResultDocId), payload);
+                    } else {
+                        await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'results'), payload);
+                    }
+                } catch (err) {
+                    console.error("Error saving final exam:", err);
+                    showToast('خطایی در ذخیره‌سازی رخ داد، لطفاً اتصال اینترنت را بررسی کنید.', 'error');
+                }
+            }
+
+            document.getElementById('exam-environment').classList.add('hidden');
+            document.getElementById('exam-result-card').classList.remove('hidden');
+            document.getElementById('result-student-name').textContent = `دانش‌آموز گرامی: ${state.studentName}`;
+            document.getElementById('result-score').textContent = `${score} از ۱۰`;
+            document.getElementById('result-correct').textContent = correctCount;
+            document.getElementById('result-total').textContent = total;
+        }
+
+        // ==========================================
+        // ۶. مدیریت پنل معلم (افزودن/حذف سوال، بازنشانی ۱۵ سوال، جدول نمرات و پخش صدا)
+        // ==========================================
+        window.loginAdmin = function() {
+            const pass = document.getElementById('admin-password-input').value;
+            if (pass === '1234') {
+                state.adminLoggedIn = true;
+                document.getElementById('admin-login-box').classList.add('hidden');
+                document.getElementById('admin-dashboard').classList.remove('hidden');
+                renderAdminQuestions();
+                renderAdminScoresTable();
+                renderAdminResults();
+                showToast('خوش آمدید! وارد پنل مدیریت شدید.', 'success');
+            } else {
+                showToast('رمز عبور اشتباه است! (رمز پیش‌فرض: 1234)', 'error');
+            }
+        };
+
+        window.logoutAdmin = function() {
+            state.adminLoggedIn = false;
+            document.getElementById('admin-password-input').value = '';
+            document.getElementById('admin-login-box').classList.remove('hidden');
+            document.getElementById('admin-dashboard').classList.add('hidden');
+        };
+
+        window.switchAdminTab = function(tab) {
+            const qBtn = document.getElementById('admin-tab-questions-btn');
+            const rBtn = document.getElementById('admin-tab-results-btn');
+            const qContent = document.getElementById('admin-tab-questions-content');
+            const rContent = document.getElementById('admin-tab-results-content');
+
+            if (tab === 'questions') {
+                qBtn.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-indigo-600 text-white transition';
+                rBtn.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
+                qContent.classList.remove('hidden');
+                rContent.classList.add('hidden');
+            } else {
+                rBtn.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-indigo-600 text-white transition';
+                qBtn.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
+                rContent.classList.remove('hidden');
+                qContent.classList.add('hidden');
+            }
+        };
+
+        window.saveExamDuration = async function() {
+            const val = parseInt(document.getElementById('admin-duration-input').value, 10);
+            if (!val || val < 1) {
+                showToast('لطفاً یک عدد معتبر وارد کنید.', 'error');
+                return;
+            }
+            state.examDuration = val;
+            if (currentUser) {
+                try {
+                    await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'settings', 'exam_meta'), { duration: val }, { merge: true });
+                    showToast(`زمان آزمون به ${val} دقیقه تغییر یافت.`, 'success');
+                } catch (e) {
+                    showToast('خطا در ذخیره تنظیمات.', 'error');
+                }
+            }
+        };
+
+        // بازنشانی سوالات به ۱۵ سوال اصلی زیست‌شناسی پایه دهم (فصل سوم)
+        window.resetToDefault15Questions = function() {
+            showConfirmModal(
+                'بازنشانی به ۱۵ سوال اصلی آزمون',
+                'آیا مطمئن هستید؟ با این کار تمامی سوالات فعلی حذف شده و دقیقاً ۱۵ سوال اصلی زیست‌شناسی دهم (فصل سوم) جایگزین می‌شوند.',
+                async () => {
+                    if (!currentUser) {
+                        state.questions = [...DEFAULT_15_QUESTIONS];
+                        updateUIWithQuestions();
+                        showToast('۱۵ سوال اصلی بارگذاری شدند.', 'success');
+                        return;
+                    }
+
+                    try {
+                        const qCol = collection(db, 'artifacts', appId, 'public', 'data', 'questions');
+                        const existingDocs = await getDocs(qCol);
+                        for (const d of existingDocs.docs) {
+                            await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'questions', d.id));
+                        }
+
+                        for (const q of DEFAULT_15_QUESTIONS) {
+                            await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'questions', q.id), {
+                                text: q.text,
+                                options: q.options,
+                                correctIndex: q.correctIndex,
+                                order: q.order
+                            });
+                        }
+
+                        await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'settings', 'exam_meta'), {
+                            duration: 60,
+                            title: 'آزمون زیست‌شناسی دهم - فصل سوم (تبادلات گازی)',
+                            questionSetVersion: 'bio10_ch3_15q'
+                        }, { merge: true });
+
+                        showToast('۱۵ سوال اصلی آزمون با موفقیت بازنشانی شدند.', 'success');
+                    } catch (e) {
+                        console.error(e);
+                        showToast('خطا در بازنشانی سوالات.', 'error');
+                    }
+                }
+            );
+        };
+
+        window.addNewQuestion = async function() {
+            const text = document.getElementById('new-q-text').value.trim();
+            const opt0 = document.getElementById('new-q-opt-0').value.trim();
+            const opt1 = document.getElementById('new-q-opt-1').value.trim();
+            const opt2 = document.getElementById('new-q-opt-2').value.trim();
+            const opt3 = document.getElementById('new-q-opt-3').value.trim();
+            const correctIndex = parseInt(document.getElementById('new-q-correct').value, 10);
+
+            if (!text || !opt0 || !opt1 || !opt2 || !opt3) {
+                showToast('لطفاً متن سوال و هر ۴ گزینه را کامل پر کنید.', 'error');
+                return;
+            }
+
+            const newQuestion = {
+                text,
+                options: [opt0, opt1, opt2, opt3],
+                correctIndex,
+                order: state.questions.length + 1
+            };
+
+            if (currentUser) {
+                try {
+                    await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'questions'), newQuestion);
+                    document.getElementById('new-q-text').value = '';
+                    document.getElementById('new-q-opt-0').value = '';
+                    document.getElementById('new-q-opt-1').value = '';
+                    document.getElementById('new-q-opt-2').value = '';
+                    document.getElementById('new-q-opt-3').value = '';
+                    showToast('سوال جدید با موفقیت اضافه شد.', 'success');
+                } catch (e) {
+                    showToast('خطا در ثبت سوال.', 'error');
+                }
+            }
+        };
+
+        window.deleteQuestion = function(qId) {
+            showConfirmModal('حذف سوال', 'آیا از حذف این سوال از آزمون مطمئن هستید؟', async () => {
+                if (currentUser) {
+                    try {
+                        await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'questions', qId));
+                        showToast('سوال حذف شد.', 'success');
+                    } catch (e) {
+                        showToast('خطا در حذف سوال.', 'error');
+                    }
+                }
+            });
+        };
+
+        function renderAdminQuestions() {
+            const container = document.getElementById('admin-questions-list');
+            if (!container) return;
+
+            if (state.questions.length === 0) {
+                container.innerHTML = '<p class="text-center text-sm text-slate-400 py-6">هیچ سوالی ثبت نشده است.</p>';
+                return;
+            }
+
+            container.innerHTML = state.questions.map((q, idx) => `
+                <div class="p-4 rounded-xl border border-slate-200 bg-slate-50 flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+                    <div class="space-y-2 flex-1">
+                        <div class="font-bold text-sm text-slate-900 whitespace-pre-line">
+                            <span class="text-indigo-600 ml-1">${idx + 1}.</span>${escapeHTML(q.text)}
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs">
+                            ${q.options.map((opt, oIdx) => `
+                                <div class="px-2.5 py-1.5 rounded-lg ${oIdx === q.correctIndex ? 'bg-emerald-100 text-emerald-800 font-bold border border-emerald-200' : 'bg-white text-slate-600 border border-slate-200'}">
+                                    ${oIdx + 1}) ${escapeHTML(opt)} ${oIdx === q.correctIndex ? '✓' : ''}
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                    <button onclick="deleteQuestion('${q.id}')" class="self-end sm:self-start px-3 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 text-xs font-bold transition">
+                        <i class="fa-solid fa-trash ml-1"></i>حذف
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        // رندر جدول خلاصه نمرات از ۱۰ و وضعیت تقلب در پنل مدیریت
+        function renderAdminScoresTable() {
+            const tbody = document.getElementById('admin-scores-table-body');
+            if (!tbody) return;
+
+            if (state.results.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="6" class="py-8 text-center text-slate-400 text-xs">هنوز هیچ دانش‌آموزی در آزمون شرکت نکرده است.</td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = state.results.map(res => {
+                const totalQ = res.totalQuestions || state.questions.length || 15;
+                const correctC = res.correctCount || 0;
+                const scoreOutOf10 = Math.round((correctC / totalQ) * 10 * 100) / 100;
+
+                let scoreBadgeClass = 'bg-red-100 text-red-700 border-red-200';
+                if (scoreOutOf10 >= 7) {
+                    scoreBadgeClass = 'bg-emerald-100 text-emerald-700 border-emerald-200';
+                } else if (scoreOutOf10 >= 5) {
+                    scoreBadgeClass = 'bg-amber-100 text-amber-800 border-amber-200';
+                }
+
+                const exits = res.exitCount || 0;
+                const logs = Array.isArray(res.exitLogs) ? res.exitLogs : [];
+                let cheatingCellHTML = '';
+
+                if (exits === 0) {
+                    cheatingCellHTML = `
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold">
+                            <i class="fa-solid fa-circle-check"></i>
+                            بدون تخلف (۰ بار خروج)
+                        </span>
+                    `;
+                } else {
+                    const logsListHTML = logs.length > 0
+                        ? logs.map(l => `<li class="py-0.5 border-b border-red-100 last:border-0">${escapeHTML(l)}</li>`).join('')
+                        : `<li>${exits} بار خروج از صفحه ثبت شده است.</li>`;
+
+                    cheatingCellHTML = `
+                        <div class="space-y-1.5">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-red-100 text-red-700 border border-red-200 text-xs font-bold">
+                                    <i class="fa-solid fa-triangle-exclamation"></i>
+                                    تقلب ثبت شد (${exits} بار خروج)
+                                </span>
+                                <button onclick="toggleExitLogsRow('${res.id}')" class="text-[11px] text-indigo-600 hover:underline font-semibold">
+                                    مشاهده زمان‌ها
+                                </button>
+                            </div>
+                            <ul id="exit-logs-${res.id}" class="hidden text-[11px] text-red-700 bg-red-50 p-2 rounded-lg border border-red-200 list-disc list-inside">
+                                ${logsListHTML}
+                            </ul>
+                        </div>
+                    `;
+                }
+
+                const statusText = res.status === 'completed'
+                    ? (res.dateStr || 'ثبت شده')
+                    : '<span class="text-amber-600 font-bold">در حال پاسخگویی...</span>';
+
+                return `
+                    <tr class="hover:bg-slate-50 transition">
+                        <td class="py-3.5 px-4 font-bold text-slate-900">
+                            ${escapeHTML(res.studentName)}
+                            <span class="block text-[10px] font-mono text-slate-400 font-normal">${escapeHTML(res.ip)}</span>
+                        </td>
+                        <td class="py-3.5 px-4 text-center">
+                            <span class="inline-block px-3 py-1 rounded-xl border font-black text-sm ${scoreBadgeClass}">
+                                ${scoreOutOf10} از ۱۰
+                            </span>
+                        </td>
+                        <td class="py-3.5 px-4 text-center font-bold text-slate-700">
+                            ${correctC} / ${totalQ}
+                        </td>
+                        <td class="py-3.5 px-4">
+                            ${cheatingCellHTML}
+                        </td>
+                        <td class="py-3.5 px-4 text-xs text-slate-600">
+                            ${statusText}
+                        </td>
+                        <td class="py-3.5 px-4 text-center">
+                            <button onclick="scrollToResultCard('${res.id}')" class="px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-600 text-xs font-bold transition">
+                                <i class="fa-solid fa-headphones ml-1"></i>پاسخ‌ها و صدا
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        window.toggleExitLogsRow = function(id) {
+            const el = document.getElementById(`exit-logs-${id}`);
+            if (el) el.classList.toggle('hidden');
+        };
+
+        window.scrollToResultCard = function(id) {
+            const card = document.getElementById(`result-card-${id}`);
+            if (card) {
+                card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                card.classList.add('ring-2', 'ring-indigo-500');
+                setTimeout(() => card.classList.remove('ring-2', 'ring-indigo-500'), 2000);
+            }
+        };
+
+        // رندر لیست نتایج دانش‌آموزان + پخش‌کننده صوتی + ریست IP
+        function renderAdminResults() {
+            const container = document.getElementById('admin-results-list');
+            if (!container) return;
+
+            if (state.results.length === 0) {
+                container.innerHTML = '<div class="text-center py-10 text-slate-400 text-sm">هنوز هیچ دانش‌آموزی در آزمون شرکت نکرده است.</div>';
+                return;
+            }
+
+            container.innerHTML = state.results.map(res => {
+                const totalQ = res.totalQuestions || state.questions.length || 15;
+                const correctC = res.correctCount || 0;
+                const scoreOutOf10 = Math.round((correctC / totalQ) * 10 * 100) / 100;
+                const exits = res.exitCount || 0;
+
+                const statusBadge = res.status === 'completed'
+                    ? '<span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700 text-xs font-bold">تکمیل شده</span>'
+                    : '<span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-700 text-xs font-bold">در حال آزمون</span>';
+
+                const cheatingMiniBadge = exits > 0
+                    ? `<span class="px-2.5 py-1 rounded-full bg-red-100 text-red-700 text-xs font-bold"><i class="fa-solid fa-triangle-exclamation ml-1"></i>${exits} بار خروج</span>`
+                    : `<span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 text-xs font-semibold">بدون تخلف</span>`;
+
+                const recordingsObj = res.recordings || {};
+                const answersObj = res.answers || {};
+
+                const questionsDetailHTML = state.questions.map((q, idx) => {
+                    const ansIdx = answersObj[q.id];
+                    const hasAnswer = ansIdx !== undefined;
+                    const isCorrect = hasAnswer && ansIdx === q.correctIndex;
+                    const audioData = recordingsObj[q.id];
+
+                    return `
+                        <div class="p-3 rounded-xl bg-white border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div class="text-xs space-y-1 flex-1">
+                                <p class="font-bold text-slate-800">سوال ${idx + 1}: ${escapeHTML(q.text.split('\n')[0])}</p>
+                                <p class="${hasAnswer ? (isCorrect ? 'text-emerald-600 font-bold' : 'text-red-600 font-bold') : 'text-slate-400'}">
+                                    پاسخ انتخابی: ${hasAnswer ? `گزینه ${ansIdx + 1} (${escapeHTML(q.options[ansIdx] || '')})` : 'بدون پاسخ'}
+                                    ${hasAnswer ? (isCorrect ? ' (صحیح ✓)' : ` (نادرست ✗ - صحیح: گزینه ${q.correctIndex + 1})`) : ''}
+                                </p>
+                            </div>
+                            <div class="flex-shrink-0">
+                                ${audioData
+                                    ? `<audio controls src="${audioData}" class="h-8 w-56 rounded-lg"></audio>`
+                                    : `<span class="text-[11px] text-slate-400 bg-slate-100 px-2.5 py-1 rounded-lg">فایل صوتی ندارد</span>`
+                                }
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+
+                return `
+                    <div id="result-card-${res.id}" class="border border-slate-200 rounded-2xl p-4 sm:p-5 bg-slate-50/70 transition-all">
+                        <div class="flex flex-wrap items-center justify-between gap-3 pb-3 mb-3 border-b border-slate-200">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-base">
+                                    ${escapeHTML(res.studentName.charAt(0))}
+                                </div>
+                                <div>
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        <h4 class="font-bold text-slate-900 text-base">${escapeHTML(res.studentName)}</h4>
+                                        ${statusBadge}
+                                        ${cheatingMiniBadge}
+                                    </div>
+                                    <div class="flex flex-wrap items-center gap-3 text-xs text-slate-500 mt-1">
+                                        <span><i class="fa-solid fa-network-wired ml-1"></i>IP: <span class="font-mono font-semibold text-slate-700">${escapeHTML(res.ip)}</span></span>
+                                        <span><i class="fa-regular fa-calendar ml-1"></i>${res.dateStr || ''}</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="flex items-center gap-3">
+                                <div class="bg-white px-4 py-2 rounded-xl border border-slate-200 text-center">
+                                    <span class="text-[11px] text-slate-400 block">نمره</span>
+                                    <span class="font-black text-indigo-600 text-base">${scoreOutOf10} / 10</span>
+                                </div>
+                                <button onclick="resetStudentIP('${res.id}', '${escapeHTML(res.studentName)}')" class="px-3 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 text-xs font-bold transition" title="حذف رکورد و آزادسازی IP برای شرکت مجدد">
+                                    <i class="fa-solid fa-rotate-right ml-1"></i>ریست IP
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="space-y-2">
+                            ${questionsDetailHTML}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        window.resetStudentIP = function(docId, name) {
+            showConfirmModal(
+                'ریست کردن IP دانش‌آموز',
+                `آیا مطمئن هستید که می‌خواهید رکورد آزمون «${name}» را حذف کنید؟ با این کار این IP آزاد شده و می‌تواند دوباره در آزمون شرکت کند.`,
+                async () => {
+                    if (currentUser) {
+                        try {
+                            await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'results', docId));
+                            showToast(`رکورد ${name} حذف شد و IP آزاد گردید.`, 'success');
+                        } catch (e) {
+                            showToast('خطا در حذف رکورد.', 'error');
+                        }
+                    }
+                }
+            );
+        };
+
+        // ==========================================
+        // ۷. ابزارهای کمکی رابط کاربری
+        // ==========================================
+        window.switchView = function(view) {
+            const studentSec = document.getElementById('student-section');
+            const adminSec = document.getElementById('admin-section');
+            const studentBtn = document.getElementById('nav-student-btn');
+            const adminBtn = document.getElementById('nav-admin-btn');
+
+            if (view === 'student') {
+                studentSec.classList.remove('hidden');
+                adminSec.classList.add('hidden');
+                studentBtn.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-white text-indigo-600 shadow-sm';
+                adminBtn.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900';
+            } else {
+                adminSec.classList.remove('hidden');
+                studentSec.classList.add('hidden');
+                adminBtn.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-white text-indigo-600 shadow-sm';
+                studentBtn.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900';
+            }
+        };
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const colors = {
+                success: 'bg-emerald-600 text-white',
+                error: 'bg-red-600 text-white',
+                warning: 'bg-amber-500 text-white',
+                info: 'bg-slate-800 text-white'
+            };
+            toast.className = `${colors[type] || colors.info} px-4 py-3 rounded-xl shadow-lg text-xs sm:text-sm font-medium flex items-center justify-between gap-3 pointer-events-auto transition-all`;
+            toast.innerHTML = `<span>${escapeHTML(message)}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+
+        function showConfirmModal(title, message, onConfirm) {
+            const modal = document.getElementById('confirm-modal');
+            document.getElementById('confirm-title').textContent = title;
+            document.getElementById('confirm-message').textContent = message;
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+
+            const okBtn = document.getElementById('confirm-ok-btn');
+            const cancelBtn = document.getElementById('confirm-cancel-btn');
+
+            const cleanup = () => {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+                okBtn.onclick = null;
+                cancelBtn.onclick = null;
+            };
+
+            okBtn.onclick = () => {
+                cleanup();
+                onConfirm();
+            };
+            cancelBtn.onclick = cleanup;
+        }
+
+        function escapeHTML(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            setupAntiCheatingListeners();
+            initApp();
+        });
+    </script>
+</body>
+</html>
